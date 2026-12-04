@@ -1,0 +1,61 @@
+name: Update README stats cards
+
+on:
+  schedule:
+    # 每周一、三、五、日 00:00 UTC（北京时间当天 08:00）
+    - cron: "0 0 * * 1,3,5,0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同一时间只跑一份，避免手动触发和定时任务同时 push
+concurrency:
+  group: update-stats-cards
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 空目录不会被 git 跟踪，checkout 后需自行创建
+      - name: Prepare output directory
+        run: mkdir -p infos
+
+      # 生成统计卡片
+      - name: Generate stats card
+        uses: readme-tools/github-readme-stats-action@v1
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true
+          path: infos/stats.svg
+          token: ${{ secrets.GH_TOKEN }}
+
+      # 生成语言卡片
+      - name: Generate top languages card
+        uses: readme-tools/github-readme-stats-action@v1
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact
+          path: infos/top-langs.svg
+          token: ${{ secrets.GH_TOKEN }}
+
+      # 卡片的数字/排名没有实质变化时，不提交
+      - name: Decide whether the change is meaningful
+        id: gate
+        run: python3 scripts/stats_gate.py >> "$GITHUB_OUTPUT"
+
+      - name: Commit
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add infos/*.svg
+          if git diff --cached --quiet; then
+            echo "No staged changes after all."
+            exit 0
+          fi
+          git commit -m "chore: update stats cards"
+          git push
