@@ -41,8 +41,8 @@
 
 ## 统计信息
 
-![Nimbulux's GitHub stats](infos/stats.svg)
-![Top Langs](infos/top-langs.svg)
+![Nimbulux's GitHub stats](info/stats.svg)
+![Top Langs](info/top-langs.svg)
 
 ## 联系我
 

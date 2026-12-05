@@ -1,31 +1,35 @@
 #!/usr/bin/env python3
-"""Decide whether a regenerated stats card is worth a commit.
+"""Decide whether a regenerated README data file is worth a commit.
 
 The cards are SVG snapshots of live GitHub numbers. Regenerating them
 almost always produces slightly different bytes (language shares drift by
 a fraction of a point and every bar width follows), so a plain `git add`
-+ commit would leave one "chore" commit per day.
++ commit would leave one "chore" commit per run.
 
-This gate compares what the cards actually display instead:
+This gate compares what the files actually expose instead:
 
 * stats card     -> any change to the numbers or the rank is worth a commit;
 * languages card -> a commit only when the language set changes or a share
-                    moves by at least LANG_PCT_EPSILON percentage points.
+                    moves by at least LANG_PCT_EPSILON percentage points;
+* data/repos.json -> a commit only when the stored data changes, ignoring
+                    the generated_at timestamp.
 
 It writes exactly one `changed=true|false` line to stdout (so the workflow
 can feed it to $GITHUB_OUTPUT). Human-readable reasons go to stderr.
-Exits non-zero when a card is missing or cannot be read.
+Exits non-zero when a file is missing or cannot be read.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-STATS_PATH = Path("infos/stats.svg")
-LANGS_PATH = Path("infos/top-langs.svg")
+STATS_PATH = Path("info/stats.svg")
+LANGS_PATH = Path("info/top-langs.svg")
+REPOS_PATH = Path("data/repos.json")
 
 # A language share must move by at least this many percentage points before
 # it counts as a real change. Fractions of a point are noise.
@@ -78,8 +82,15 @@ def langs_changed(old: dict[str, float], new: dict[str, float]) -> tuple[bool, s
     return False, f"language shares stable (max drift {drift:.2f} pp)"
 
 
+def repos_signature(text: str) -> str:
+    """Canonical form of the repo data, minus the run timestamp."""
+    data = json.loads(text)
+    data.pop("generated_at", None)
+    return json.dumps(data, ensure_ascii=False, sort_keys=True)
+
+
 def head_version(path: Path) -> str | None:
-    """The committed version of a card, or None when not tracked yet."""
+    """The committed version of a file, or None when not tracked yet."""
     result = subprocess.run(
         ["git", "show", f"HEAD:{path.as_posix()}"],
         capture_output=True,
@@ -92,8 +103,9 @@ def main() -> int:
     try:
         new_stats = STATS_PATH.read_text(encoding="utf-8")
         new_langs = LANGS_PATH.read_text(encoding="utf-8")
+        new_repos = REPOS_PATH.read_text(encoding="utf-8")
     except OSError as exc:
-        print(f"cannot read generated card: {exc}", file=sys.stderr)
+        print(f"cannot read generated file: {exc}", file=sys.stderr)
         return 1
 
     reasons: list[str] = []
@@ -113,6 +125,17 @@ def main() -> int:
             reasons.append(why)
         else:
             print(f"# {why}", file=sys.stderr)
+
+    old_repos = head_version(REPOS_PATH)
+    if old_repos is None:
+        reasons.append("repository data is newly tracked")
+    else:
+        try:
+            unchanged = repos_signature(old_repos) == repos_signature(new_repos)
+        except ValueError:
+            unchanged = False
+        if not unchanged:
+            reasons.append("repository data changed")
 
     print(f"changed={'true' if reasons else 'false'}")
     for reason in reasons:

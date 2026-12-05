@@ -1,4 +1,4 @@
-name: Update README stats cards
+name: Update README data
 
 on:
   schedule:
@@ -11,7 +11,7 @@ permissions:
 
 # 同一时间只跑一份，避免手动触发和定时任务同时 push
 concurrency:
-  group: update-stats-cards
+  group: update-readme-data
   cancel-in-progress: false
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
 
       # 空目录不会被 git 跟踪，checkout 后需自行创建
       - name: Prepare output directory
-        run: mkdir -p infos
+        run: mkdir -p info
 
       # 生成统计卡片
       - name: Generate stats card
@@ -30,7 +30,7 @@ jobs:
         with:
           card: stats
           options: username=${{ github.repository_owner }}&show_icons=true
-          path: infos/stats.svg
+          path: info/stats.svg
           token: ${{ secrets.GH_TOKEN }}
 
       # 生成语言卡片
@@ -39,10 +39,17 @@ jobs:
         with:
           card: top-langs
           options: username=${{ github.repository_owner }}&layout=compact
-          path: infos/top-langs.svg
+          path: info/top-langs.svg
           token: ${{ secrets.GH_TOKEN }}
 
-      # 卡片的数字/排名没有实质变化时，不提交
+      # 公开仓库 + fork 仓库 + pinned 仓库，写入 data/repos.json
+      - name: Generate repository data
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: python3 scripts/generate_repos.py
+
+      # 只有内容有实质变化时才提交
       - name: Decide whether the change is meaningful
         id: gate
         run: python3 scripts/stats_gate.py >> "$GITHUB_OUTPUT"
@@ -52,10 +59,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add infos/*.svg
+          git add info/*.svg data/repos.json
           if git diff --cached --quiet; then
             echo "No staged changes after all."
             exit 0
           fi
-          git commit -m "chore: update stats cards"
+          git commit -m "chore: update stats cards and repo data"
           git push
