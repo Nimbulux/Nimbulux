@@ -50,3 +50,7 @@
 - 邮箱：[2121402422@qq.com](mailto:2121402422@qq.com)
 - ~~Bilibili：[[UID]1959403327](https://space.bilibili.com/1959403327)~~ *有点羞耻*
 - 或者直接在仓库里开个 Issue 聊天~
+
+## 特殊点
+
+`release`里放了一些删除库的代码 也是纪念吧
