@@ -1,6 +1,6 @@
 {
   "owner": "Nimbulux",
-  "generated_at": "2026-12-05T17:42:47Z",
+  "generated_at": "2026-12-06T00:12:12Z",
   "summary": {
     "repos": 9,
     "originals": 7,
@@ -187,5 +187,70 @@
       "created_at": "2026-09-11T15:12:35Z"
     }
   ],
-  "pinned": []
+  "pinned": [
+    {
+      "name": "Start_Notice",
+      "full_name": "Nimbulux/Start_Notice",
+      "description": "管理以防止白板同时启动多个实例",
+      "url": "https://github.com/Nimbulux/Start_Notice",
+      "homepage": null,
+      "language": "C++",
+      "topics": [
+        "hitevision",
+        "tool",
+        "windows",
+        "windows-10",
+        "windows-11"
+      ],
+      "stars": 1,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "created_at": "2026-07-06T14:40:49Z"
+    },
+    {
+      "name": "fakerSwap",
+      "full_name": "Nimbulux/fakerSwap",
+      "description": "about Sinmai account tool",
+      "url": "https://github.com/Nimbulux/fakerSwap",
+      "homepage": null,
+      "language": "C#",
+      "topics": [
+        "sinmai"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "created_at": "2026-11-20T18:43:37Z"
+    },
+    {
+      "name": "nimbulux.github.io",
+      "full_name": "Nimbulux/nimbulux.github.io",
+      "description": "一个网站的梦",
+      "url": "https://github.com/Nimbulux/nimbulux.github.io",
+      "homepage": "https://nimbulux.github.io/",
+      "language": "HTML",
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "created_at": "2026-07-08T17:22:56Z"
+    },
+    {
+      "name": "Website_Docs",
+      "full_name": "Nimbulux/Website_Docs",
+      "description": "此目录为构建过后的文章目录",
+      "url": "https://github.com/Nimbulux/Website_Docs",
+      "homepage": null,
+      "language": null,
+      "topics": [],
+      "stars": 0,
+      "forks": 0,
+      "fork": false,
+      "archived": false,
+      "created_at": "2026-09-26T16:33:10Z"
+    }
+  ]
 }
